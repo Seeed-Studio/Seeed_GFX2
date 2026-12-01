@@ -55,11 +55,15 @@ bool Touch_CST9217::begin(IBus& bus) {
     (void)bus; // CST9217 uses its own I2C bus, not the display bus
 
     if (_manageWire) {
+#if defined(ARDUINO_ARCH_ESP32)
         if (_sda >= 0 && _scl >= 0) {
             _wire.begin(_sda, _scl, _frequency);
         } else {
             _wire.begin();
         }
+#else
+        _wire.begin();   // nRF52 & co.: Wire pins are fixed, no sda/scl override
+#endif
     }
 
     // INT is a pulse hint, not a level we can gate on - but still configure

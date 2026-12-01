@@ -77,9 +77,12 @@ struct Co5300PanelProfile {
 };
 
 constexpr Co5300PanelProfile panelProfileFor(uint16_t w, uint16_t h) {
-    if (w == 368 && h == 448) return {16, 0, 0x00, true};   // 2.05" round
-    if (w == 466 && h == 466) return {6, 0, 0x00, false};   // 1.75" round
-    return {0, 0, 0xA0, false};                             // 2.16" square (default)
+    // C++11: a constexpr body must be a single return statement.  The nRF52
+    // core compiles with -std=gnu++11, so the if/return chain is illegal there;
+    // express the per-glass dispatch as nested ternaries instead.
+    return (w == 368 && h == 448) ? Co5300PanelProfile{16, 0, 0x00, true}   // 2.05" round
+         : (w == 466 && h == 466) ? Co5300PanelProfile{6, 0, 0x00, false}   // 1.75" round
+         :                          Co5300PanelProfile{0, 0, 0xA0, false};  // 2.16" square (default)
 }
 }
 
