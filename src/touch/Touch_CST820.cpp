@@ -45,8 +45,15 @@ bool Touch_CST820::begin(IBus& bus) {
     (void)bus;   /* CST820 uses its own I2C, not the display bus */
 
     if (_manageWire) {
-        if (_sda >= 0 && _scl >= 0) _wire.begin(_sda, _scl, _frequency);
-        else                         _wire.begin();
+#if defined(ARDUINO_ARCH_ESP32)
+        if (_sda >= 0 && _scl >= 0) {
+            _wire.begin(_sda, _scl, _frequency);
+        }else{
+            _wire.begin();
+        }                       
+#else
+        _wire.begin();   // nRF52 & co.: Wire pins are fixed, no sda/scl override
+#endif
     }
 
     if (_intPin >= 0) {
