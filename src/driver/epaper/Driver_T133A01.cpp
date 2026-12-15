@@ -54,6 +54,7 @@ bool Driver_T133A01::init(IBus& bus) {
     static const uint8_t r74[] = {0x00, 0x0C, 0x0C, 0xD9, 0xDD, 0xDD, 0x15, 0x15, 0x55};
     static const uint8_t rf0[] = {0x49, 0x55, 0x13, 0x5D, 0x05, 0x10};
     static const uint8_t psr[] = {0xDF, 0x69};
+    static const uint8_t pll[] = {0x08};
     static const uint8_t dcdc[] = {0x44, 0x54, 0x00};
     static const uint8_t cdi[] = {0x37};
     static const uint8_t r60[] = {0x03, 0x03};
@@ -69,35 +70,21 @@ bool Driver_T133A01::init(IBus& bus) {
 
     writeCommandData(ChipSelectTarget::Primary,   0x74, r74, sizeof(r74));
     writeCommandData(ChipSelectTarget::Both,      0xF0, rf0, sizeof(rf0));
-    delay(10);
     writeCommandData(ChipSelectTarget::Both,      0x00, psr, sizeof(psr));
-    delay(10);
+    writeCommandData(ChipSelectTarget::Both,      0x30, pll, sizeof(pll));
     writeCommandData(ChipSelectTarget::Primary,   0xA5, dcdc, sizeof(dcdc));
-    delay(10);
     writeCommandData(ChipSelectTarget::Both,      0x50, cdi, sizeof(cdi));
-    delay(10);
     writeCommandData(ChipSelectTarget::Both,      0x60, r60, sizeof(r60));
-    delay(10);
     writeCommandData(ChipSelectTarget::Both,      0x86, r86, sizeof(r86));
-    delay(10);
     writeCommandData(ChipSelectTarget::Both,      0xE3, pws, sizeof(pws));
-    delay(10);
     writeCommandData(ChipSelectTarget::Both,      0x61, tres, sizeof(tres));
-    delay(10);
     writeCommandData(ChipSelectTarget::Primary,   0x01, pwr, sizeof(pwr));
-    delay(10);
     writeCommandData(ChipSelectTarget::Primary,   0xB6, rb6, sizeof(rb6));
-    delay(10);
     writeCommandData(ChipSelectTarget::Primary,   0x06, btst, sizeof(btst));
-    delay(10);
     writeCommandData(ChipSelectTarget::Primary,   0xB7, rb7, sizeof(rb7));
-    delay(10);
     writeCommandData(ChipSelectTarget::Primary,   0x05, btst, sizeof(btst));
-    delay(10);
     writeCommandData(ChipSelectTarget::Primary,   0xB0, rb0, sizeof(rb0));
-    delay(10);
     writeCommandData(ChipSelectTarget::Primary,   0xB1, rb1, sizeof(rb1));
-    delay(10);
     _bus->selectChip(ChipSelectTarget::Primary);
 
     return lastOperationError() == DriverOperationError::None;
@@ -151,7 +138,7 @@ void Driver_T133A01::wake() {
 }
 
 void Driver_T133A01::update() {
-    static const uint8_t drf = 0x01;
+    static const uint8_t drf = 0x00;
     static const uint8_t pof = 0x00;
     writeCommandData(ChipSelectTarget::Both, 0x04, nullptr, 0);
     busyWait();
